@@ -26,11 +26,23 @@ import json
 import os
 import sys
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 SITE = ROOT / "site"
 TAX_RATE = 0.154
+
+# 사이트가 서브패스(예: GitHub Pages 프로젝트 페이지 /geumri-oneul/)에 배포될 때
+# 내부 링크 앞에 붙일 접두사. main() 에서 --site-url 의 경로로부터 자동 설정된다.
+BASE_PATH = ""
+
+
+def bp(path: str) -> str:
+    """사이트 내부 절대경로(/assets/... 등) 앞에 배포 서브패스를 붙인다."""
+    if not path.startswith("/"):
+        path = "/" + path
+    return BASE_PATH + path
 
 # <head> 에 끼워 넣을 검증 메타·광고 스크립트 (비어 있으면 아무것도 넣지 않음)
 #   소유확인·광고 코드는 나중에 받더라도 코드를 고치지 말고 환경변수/저장소 변수에값만 넣도록 한다.
@@ -172,6 +184,7 @@ def krw(n) -> str:
 
 def page(title: str, desc: str, body: str, site_url: str, canonical_path: str, jsonld: str = "", extra_script: str = "") -> str:
     canonical = site_url.rstrip("/") + "/" + canonical_path.lstrip("/")
+    p_base = bp("/")
     ld = f'<script type="application/ld+json">{jsonld}</script>' if jsonld else ""
     return f"""<!doctype html>
 <html lang="ko">
@@ -184,14 +197,14 @@ def page(title: str, desc: str, body: str, site_url: str, canonical_path: str, j
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="{p_base}assets/style.css">
 {ld}
 {HEAD_EXTRA}
 </head>
 <body>
 <header class="site"><div class="wrap">
-  <a class="logo" href="/index.html">금리오늘 <span style="font-size:12px;color:#9ca3af;font-weight:500">프로토타입</span></a>
-  <nav><a href="/index.html">금리 순위</a><a href="/deposit-calculator.html">예금 계산기</a><a href="/savings-calculator.html">적금 계산기</a></nav>
+  <a class="logo" href="{p_base}index.html">금리오늘 <span style="font-size:12px;color:#9ca3af;font-weight:500">프로토타입</span></a>
+  <nav><a href="{p_base}index.html">금리 순위</a><a href="{p_base}deposit-calculator.html">예금 계산기</a><a href="{p_base}savings-calculator.html">적금 계산기</a></nav>
 </div></header>
 {body}
 <footer class="site"><div class="wrap">
@@ -199,7 +212,7 @@ def page(title: str, desc: str, body: str, site_url: str, canonical_path: str, j
   <p>본 사이트는 정보 제공 목적이며 특정 금융상품의 가입·투자를 권유하지 않습니다. 예금자보호 한도(1인 5천만 원) 등은 별도 확인이 필요합니다. 실제 금리·우대조건·가입 가능 여부는 해당 금융회사에 문의하세요.</p>
   <p>세율 가정: 이자소득 원천징수 15.4%(소득세 14% + 지방소득세 1.4%). 계산 결과는 참고용 예시로 원 단위·반올림 차이가 날 수 있습니다.</p>
 </div></footer>
-<script src="/assets/app.js"></script>
+<script src="{p_base}assets/app.js"></script>
 {extra_script}
 </body>
 </html>"""
@@ -221,7 +234,7 @@ def ranking_table(items, kind: str) -> str:
             f'<tr data-method="{method_key}">'
             f'<td class="num">{it["rank"]}</td>'
             f'<td>{esc(it["bank"])}</td>'
-            f'<td class="prod"><a href="/products/{it["id"]}.html">{esc(it["product"])}</a></td>'
+            f'<td class="prod"><a href="{bp(f"/products/{it["id"]}.html")}">{esc(it["product"])}</a></td>'
             f'<td><span class="tag">{esc(method)}</span></td>'
             f'<td class="rate">{it["rate_pre"]:.2f}%</td>'
             f'<td class="num">{it["max_rate"]:.2f}%</td>'
@@ -312,13 +325,21 @@ def build_head_extra(google_id: str = "", naver_id: str = "", adsense_client: st
 
 def main(argv=None) -> int:
     global HEAD_EXTRA
+    global BASE_PATH
     ap = argparse.ArgumentParser()
     ap.add_argument("--site-url", default="http://localhost:8000")
+    ap.add_argument("--base-path", default=None, help="서브패스 배포 접두사 (미지정 시 --site-url 의 경로에서 자동 추출, 예: /geumri-oneul)")
     ap.add_argument("--google-verification", default=os.environ.get("GOOGLE_SITE_VERIFICATION", ""))
     ap.add_argument("--naver-verification", default=os.environ.get("NAVER_SITE_VERIFICATION", ""))
     ap.add_argument("--adsense-client", default=os.environ.get("ADSENSE_CLIENT", ""))
     args = ap.parse_args(argv)
-    site_url = args.site_url
+    site_url = args.site_url.rstrip("/")
+    if args.base_path is not None:
+        BASE_PATH = "/" + args.base_path.strip("/") if args.base_path.strip("/") else ""
+    else:
+        _p = urlparse(site_url).path.strip("/")
+        BASE_PATH = ("/" + _p) if _p else ""
+    print(f"[build] BASE_PATH={BASE_PATH!r} site_url={site_url}")
     HEAD_EXTRA = build_head_extra(args.google_verification.strip(), args.naver_verification.strip(), args.adsense_client.strip())
     if HEAD_EXTRA:
         print("[build] head extras: " + ", ".join(
@@ -377,13 +398,13 @@ def main(argv=None) -> int:
   <div class="card">
     <h2>정기예금 금리 순위 (12개월)</h2>
     {ranking_table(dep['items'], 'deposit')}
-    <p><a class="btn ghost" href="/deposit-calculator.html">예금 이자 계산기로 계산하기</a></p>
+    <p><a class="btn ghost" href="{bp('/deposit-calculator.html')}">예금 이자 계산기로 계산하기</a></p>
   </div>
 
   <div class="card">
     <h2>적금 금리 순위 (12개월 · 월 10만원)</h2>
     {ranking_table(sav['items'], 'savings')}
-    <p><a class="btn ghost" href="/savings-calculator.html">적금 만기 계산기로 계산하기</a></p>
+    <p><a class="btn ghost" href="{bp('/savings-calculator.html')}">적금 만기 계산기로 계산하기</a></p>
   </div>
 
   {deposit_calc_block()}
@@ -392,7 +413,7 @@ def main(argv=None) -> int:
   <div class="card">
     <h2>자주 묻는 질문</h2>
     <ul class="faq">{''.join(f'<li><strong>{esc(q)}</strong><br>{esc(a)}</li>' for q, a in faq)}</ul>
-    <p class="small"><a href="/guide/deposit-vs-savings.html">예금 vs 적금 차이 읽기</a> · <a href="/guide/interest-tax-15-4.html">이자소득세 15.4% 읽기</a></p>
+    <p class="small"><a href="{bp('/guide/deposit-vs-savings.html')}">예금 vs 적금 차이 읽기</a> · <a href="{bp('/guide/interest-tax-15-4.html')}">이자소득세 15.4% 읽기</a></p>
   </div>
 
   <div class="notice">이 페이지는 프로토타입입니다. 기준일 {captured} 스냅샷이며, 실제 서비스에서는 금감원 오픈API로 매일 자동 갱신됩니다. 금리·우대조건은 가입 전 해당 금융회사에서 확인하세요.</div>
@@ -410,7 +431,7 @@ def main(argv=None) -> int:
 <main><div class="wrap">
 {deposit_calc_block()}
 <div class="card"><h3>예금 최고 금리 상위 5</h3>{ranking_table(dep['items'][:5], 'deposit-top')}</div>
-<p class="small"><a href="/index.html">← 금리 순위로</a></p>
+<p class="small"><a href="{bp('/index.html')}">← 금리 순위로</a></p>
 </div></main>"""
     app_jsonld = json.dumps({"@context": "https://schema.org", "@type": "WebApplication", "name": "예금 이자 계산기", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}, ensure_ascii=False)
     (SITE / "deposit-calculator.html").write_text(
@@ -424,7 +445,7 @@ def main(argv=None) -> int:
 <main><div class="wrap">
 {saving_calc_block()}
 <div class="card"><h3>적금 최고 금리 상위 5</h3>{ranking_table(sav['items'][:5], 'savings-top')}</div>
-<p class="small"><a href="/index.html">← 금리 순위로</a></p>
+<p class="small"><a href="{bp('/index.html')}">← 금리 순위로</a></p>
 </div></main>"""
     app_jsonld2 = json.dumps({"@context": "https://schema.org", "@type": "WebApplication", "name": "적금 만기 계산기", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}, ensure_ascii=False)
     (SITE / "savings-calculator.html").write_text(
@@ -439,12 +460,12 @@ def main(argv=None) -> int:
 <h2>한 줄 요약</h2>
 <p><strong>예금</strong>은 목돈을 한 번에 맡기는 상품, <strong>적금</strong>은 매월 일정 금액을 나눠 넣는 상품입니다. 같은 이름의 금리라도 이자를 받는 방식(단리·복리)과 우대조건이 다르면 실제 수령액이 달라집니다.</p>
 <h3>예금</h3>
-<p>1,000만 원을 연 4.20% 12개월 단리로 맡기면 세전 이자는 420,000원, 15.4% 과세 후 세후 이자는 약 355,320원입니다. <a href="/deposit-calculator.html">예금 이자 계산기</a>에서 조건을 바꿔 볼 수 있습니다.</p>
+<p>1,000만 원을 연 4.20% 12개월 단리로 맡기면 세전 이자는 420,000원, 15.4% 과세 후 세후 이자는 약 355,320원입니다. <a href="{bp('/deposit-calculator.html')}">예금 이자 계산기</a>에서 조건을 바꿔 볼 수 있습니다.</p>
 <h3>적금</h3>
-<p>월 10만 원씩 12개월 연 6.00% 정액적립식 단리라면 세전 이자는 약 390,000원(납입금 120만 원 기준), 세후 이자는 약 330,000원 수준입니다. <a href="/savings-calculator.html">적금 만기 계산기</a>로 계산해 보세요.</p>
+<p>월 10만 원씩 12개월 연 6.00% 정액적립식 단리라면 세전 이자는 약 390,000원(납입금 120만 원 기준), 세후 이자는 약 330,000원 수준입니다. <a href="{bp('/savings-calculator.html')}">적금 만기 계산기</a>로 계산해 보세요.</p>
 <h3>비교할 때 꼭 볼 것</h3>
 <ul><li>기본금리와 <strong>최고 우대금리</strong>를 구분</li><li>이자 방식(단리/복리)</li><li>가입 대상·가입 방법(온라인·영업점)</li><li>예금자보호 한도(1인 5천만 원)와 중도해지 이율</li></ul>
-<p class="small"><a href="/index.html">← 금리 순위로</a></p>
+<p class="small"><a href="{bp('/index.html')}">← 금리 순위로</a></p>
 </div></div></main>"""
     (SITE / "guide" / "deposit-vs-savings.html").write_text(
         page("예금과 적금 차이 — 금리오늘", "예금과 적금의 차이, 단리·복리, 우대금리, 세후 이자를 예시 금리로 정리.", g1, site_url, "/guide/deposit-vs-savings.html"),
@@ -459,8 +480,8 @@ def main(argv=None) -> int:
 <p>원금 1,000만 원, 연 4.20%, 12개월, 단리: 세전 이자 420,000원 → 세금 64,680원 → 세후 이자 355,320원 → 만기 수령액 10,355,320원.</p>
 <p>같은 조건 월복리: 세전 이자 약 428,180원 → 세후 약 362,240원 → 만기 수령액 약 10,362,240원.</p>
 <h2>직접 계산</h2>
-<p><a class="btn" href="/deposit-calculator.html">예금 이자 계산기</a> <a class="btn ghost" href="/savings-calculator.html">적금 만기 계산기</a></p>
-<p class="small"><a href="/index.html">← 금리 순위로</a></p>
+<p><a class="btn" href="{bp('/deposit-calculator.html')}">예금 이자 계산기</a> <a class="btn ghost" href="{bp('/savings-calculator.html')}">적금 만기 계산기</a></p>
+<p class="small"><a href="{bp('/index.html')}">← 금리 순위로</a></p>
 </div></div></main>"""
     (SITE / "guide" / "interest-tax-15-4.html").write_text(
         page("이자소득세 15.4% 계산 방법 — 금리오늘", "이자소득 원천징수 15.4%가 세후 이자에 어떻게 반영되는지 계산 예시로 설명.", g2, site_url, "/guide/interest-tax-15-4.html"),
@@ -495,8 +516,8 @@ def main(argv=None) -> int:
 <tr><th>문의</th><td>{esc(it.get('contact',''))}</td></tr>
 </tbody></table>
 <p class="muted">출처: 금융감독원 금융상품통합비교공시 금융상품한눈에 ({captured} 조회). 실제 우대조건·가입 가능 여부는 해당 금융회사에 문의하세요.</p>
-<p><a class="btn" href="/{'deposit' if is_dep else 'savings'}-calculator.html">이 금리로 직접 계산하기</a></p>
-<p class="small"><a href="/index.html">← 전체 순위로</a></p>
+<p><a class="btn" href="{bp(f"{'deposit' if is_dep else 'savings'}-calculator.html")}">이 금리로 직접 계산하기</a></p>
+<p class="small"><a href="{bp('/index.html')}">← 전체 순위로</a></p>
 </div></div></main>"""
         return page(title, f"{it['bank']} {it['product']} {('정기예금' if is_dep else '적금')} 금리 {it['rate_pre']:.2f}%, 세후 이자 {krw(interest_calc)}원 ({cond}). {captured} 금감원 금융상품한눈에 기준.", p_body, site_url, f"/products/{it['id']}.html")
 
