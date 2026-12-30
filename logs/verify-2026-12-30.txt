@@ -1,0 +1,56 @@
+# 검증 로그 — 2026-12-30 KST
+
+$ python3 --version
+Python 3.12.16
+
+$ python3 tests/test_calc.py
+[PASS] 예금 단리 4.20% 12M: got=355,320 expected(FSS)=355,000 diff=320 tol=500
+[PASS] 예금 복리 4.20% 12M: got=362,240 expected(FSS)=362,240 diff=0 tol=20
+[PASS] 예금 단리 4.15% 12M: got=351,090 expected(FSS)=351,000 diff=90 tol=500
+[PASS] 예금 복리 4.15% 12M: got=357,846 expected(FSS)=357,846 diff=0 tol=20
+[PASS] 적금 단리 6.00% 12M: got=32,994 expected(FSS)=33,020 diff=26 tol=60
+[PASS] 적금 단리 5.00% 12M: got=27,495 expected(FSS)=27,495 diff=0 tol=30
+[PASS] 적금 단리 4.50% 12M: got=24,746 expected(FSS)=24,765 diff=19 tol=30
+[PASS] 적금 복리 4.50% 12M: got=25,089 expected(FSS)=25,056 diff=33 tol=300
+[PASS] 예금 단리 세전이자 4.20% = 420,000
+
+결과: ALL PASS
+exit=0
+
+$ python3 tests/test_fetch_guard.py
+[PASS] 사전: 실제 data/*.json 존재
+[PASS] 1) 키 없음 + --require-key → exit 3 — rc=3
+[PASS] 1) data 변경 없음
+[PASS] 2) 키 없음(일반) → exit 0 · 스냅샷 유지 — rc=0
+[PASS] 2) data 변경 없음
+[PASS] 3) 수집 실패 → exit 2 — rc=2
+[PASS] 3) 실패 후 data/*.json 바이트 동일
+[PASS] 4) 빈 응답 → exit 2 — rc=2
+[PASS] 4) 검증 실패 후 data/*.json 바이트 동일
+[PASS] 5) 부분 실패 → exit 2 — rc=2
+[PASS] 5) 임시 저장소에 파일이 하나도 안 생김
+[PASS] 6) 정상 응답 → exit 0 · 두 파일 저장 — rc=0
+[PASS] 6) .tmp 임시 파일 없음(원자적 교체) — []
+[PASS] 6) 저장된 items 3건 이상 — items=10
+[PASS] 6) 최고금리가 1순위 — 3.4
+[PASS] 7) 오류 메시지에 인증키 원문 없음 — request failed after 1 tries: https://finlife.fss.or.kr/finlifeapi/depositProductsSearch.json?auth=***&topFinGrpNo=02000
+
+결과: ALL PASS
+exit=0
+
+$ python3 builder/build_site.py --site-url http://localhost:8000
+[build] 25 pages -> /workspace/work/auto-bup/01-deposit-rates-prototype/site
+[build] 기준일 2026-12-30 / 예금 10건 / 적금 10건 / today 2026-12-30
+exit=0
+
+$ python3 collector/fetch_fss.py --offline
+[ok] deposits.json: 10 items, captured_at=2026-12-30
+[ok] savings.json: 10 items, captured_at=2026-12-30
+exit=0
+
+$ python3 -c yaml.safe_load(.github/workflows/daily-update.yml)
+yaml ok, steps = 9
+exit=0
+
+$ grep -c '금융상품통합비교공시시스템(금융감독원) 금융회사 상품정보' site/index.html
+1

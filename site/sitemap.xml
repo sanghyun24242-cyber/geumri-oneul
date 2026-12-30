@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>http://localhost:8000/index.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>http://localhost:8000/deposit-calculator.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>http://localhost:8000/savings-calculator.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>http://localhost:8000/guide/deposit-vs-savings.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>http://localhost:8000/guide/interest-tax-15-4.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>http://localhost:8000/products/dep-01.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>http://localhost:8000/products/dep-02.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>http://localhost:8000/products/dep-03.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>http://localhost:8000/products/dep-04.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>http://localhost:8000/products/dep-05.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>http://localhost:8000/products/dep-06.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>http://localhost:8000/products/dep-07.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>http://localhost:8000/products/dep-08.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>http://localhost:8000/products/dep-09.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>http://localhost:8000/products/dep-10.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>http://localhost:8000/products/sav-01.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>http://localhost:8000/products/sav-02.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>http://localhost:8000/products/sav-03.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>http://localhost:8000/products/sav-04.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>http://localhost:8000/products/sav-05.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>http://localhost:8000/products/sav-06.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>http://localhost:8000/products/sav-07.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>http://localhost:8000/products/sav-08.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>http://localhost:8000/products/sav-09.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>http://localhost:8000/products/sav-10.html</loc><lastmod>2026-12-30</lastmod></url>
+</urlset>

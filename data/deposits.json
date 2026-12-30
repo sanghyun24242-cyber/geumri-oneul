@@ -1,0 +1,31 @@
+{
+  "meta": {
+    "captured_at": "2026-12-30",
+    "captured_at_kst": "2026-12-30 (Asia/Seoul)",
+    "source_name": "금융감독원 금융상품통합비교공시 금융상품한눈에 — 정기예금",
+    "source_page_url": "https://finlife.fss.or.kr/finlife/svings/fdrmDpst/list.do?menuNo=700002",
+    "api_url": "https://finlife.fss.or.kr/finlifeapi/depositProductsSearch.json",
+    "conditions": {
+      "amount_krw": 10000000,
+      "months": 12,
+      "groups": ["은행(020000)", "저축은행(030300)"],
+      "join_target": "제한없음",
+      "interest_method": "전체(단리·복리)"
+    },
+    "total_products_matching_conditions": 671,
+    "rows_captured": 10,
+    "note": "2026-12-30 금융상품한눈에 공개 조회 화면(위 조건)에서 상위 10건을 그대로 옮긴 스냅샷. 세후이자(예시)는 금감원 화면 표시값. 실제 가입 조건·우대금리는 해당 금융회사 확인 필요."
+  },
+  "items": [
+    {"id": "dep-01", "rank": 1, "bank": "OK저축은행", "product": "OK e-안심앱플러스정기예금6 (변동금리)", "interest_method": "단리", "rate_pre": 4.20, "rate_after_tax": 3.55, "interest_after_tax_fss": 355000, "max_rate": 4.20, "join_target": "제한없음", "contact": "18997979"},
+    {"id": "dep-02", "rank": 2, "bank": "OK저축은행", "product": "OK e-안심앱플러스정기예금6 (변동금리)", "interest_method": "복리", "rate_pre": 4.20, "rate_after_tax": 3.55, "interest_after_tax_fss": 362240, "max_rate": 4.20, "join_target": "제한없음", "contact": "18997979"},
+    {"id": "dep-03", "rank": 3, "bank": "동원제일저축은행", "product": "회전정기예금 (변동금리)", "interest_method": "단리", "rate_pre": 4.15, "rate_after_tax": 3.51, "interest_after_tax_fss": 351000, "max_rate": 4.15, "join_target": "제한없음", "contact": "15448811"},
+    {"id": "dep-04", "rank": 4, "bank": "동원제일저축은행", "product": "회전정기예금 (변동금리)", "interest_method": "복리", "rate_pre": 4.15, "rate_after_tax": 3.51, "interest_after_tax_fss": 357846, "max_rate": 4.15, "join_target": "제한없음", "contact": "15448811"},
+    {"id": "dep-05", "rank": 5, "bank": "유니온저축은행", "product": "e-정기예금", "interest_method": "복리", "rate_pre": 4.15, "rate_after_tax": 3.51, "interest_after_tax_fss": 357846, "max_rate": 4.15, "join_target": "제한없음", "contact": "0532564000"},
+    {"id": "dep-06", "rank": 6, "bank": "유니온저축은행", "product": "e-정기예금", "interest_method": "단리", "rate_pre": 4.15, "rate_after_tax": 3.51, "interest_after_tax_fss": 351000, "max_rate": 4.15, "join_target": "제한없음", "contact": "0532564000"},
+    {"id": "dep-07", "rank": 7, "bank": "조흥저축은행", "product": "e-정기예금", "interest_method": "단리", "rate_pre": 4.15, "rate_after_tax": 3.51, "interest_after_tax_fss": 351000, "max_rate": 4.15, "join_target": "제한없음", "contact": "0556454411"},
+    {"id": "dep-08", "rank": 8, "bank": "조흥저축은행", "product": "e-정기예금", "interest_method": "복리", "rate_pre": 4.15, "rate_after_tax": 3.51, "interest_after_tax_fss": 357846, "max_rate": 4.15, "join_target": "제한없음", "contact": "0556454411"},
+    {"id": "dep-09", "rank": 9, "bank": "참저축은행", "product": "비대면 회전정기예금", "interest_method": "복리", "rate_pre": 4.15, "rate_after_tax": 3.51, "interest_after_tax_fss": 357846, "max_rate": 4.15, "join_target": "제한없음", "contact": "0537207300"},
+    {"id": "dep-10", "rank": 10, "bank": "참저축은행", "product": "비대면 회전정기예금", "interest_method": "단리", "rate_pre": 4.15, "rate_after_tax": 3.51, "interest_after_tax_fss": 351000, "max_rate": 4.15, "join_target": "제한없음", "contact": "0537207300"}
+  ]
+}
